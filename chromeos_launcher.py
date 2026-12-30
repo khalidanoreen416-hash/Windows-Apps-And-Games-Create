@@ -50,7 +50,10 @@ class ChromeOSLauncherPro:
     def _position_shelf(self):
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
-        self.root.geometry(f"{sw}x52+0+{sh - 52}")
+        margin = 16
+        shelf_w = sw - (margin * 2)
+        shelf_h = 56
+        self.root.geometry(f"{shelf_w}x{shelf_h}+{margin}+{sh - shelf_h - 6}")
 
     def _setup_tray(self):
         def toggle_bar(icon, item):
@@ -84,6 +87,7 @@ class ChromeOSLauncherPro:
         bar = tk.Frame(self.root, bg=t["shelf_bg"], highlightbackground=t["border"], highlightthickness=1)
         bar.pack(fill="both", expand=True)
 
+        # Left: ChromeOS Launcher Circle Button
         left_box = tk.Frame(bar, bg=t["shelf_bg"])
         left_box.pack(side="left", padx=12)
 
@@ -99,13 +103,14 @@ class ChromeOSLauncherPro:
             width=3,
             cursor="hand2",
             command=self.popups.toggle_drawer,
-        ).pack(pady=6)
+        ).pack(pady=7)
 
+        # Center: Pinned App Icons with Clean Hover & Indicator
         center_box = tk.Frame(bar, bg=t["shelf_bg"])
         center_box.pack(side="left", expand=True)
 
         for item in self.engine.apps[:10]:
-            slot = tk.Frame(center_box, bg=t["shelf_bg"], padx=5)
+            slot = tk.Frame(center_box, bg=t["shelf_bg"], padx=6)
             slot.pack(side="left")
 
             ic_key = item.get("icon_file", "app.png") + "_sm"
@@ -134,17 +139,18 @@ class ChromeOSLauncherPro:
                     cursor="hand2",
                     command=lambda it=item: (self.popups.close_all(), self.engine.launch_item(it)),
                 )
-            btn.pack(pady=(5, 1))
+            btn.pack(pady=(6, 2))
             btn.bind("<Enter>", lambda e, b=btn, h=t["hover_bg"]: b.config(bg=h))
             btn.bind("<Leave>", lambda e, b=btn, bg=t["shelf_bg"]: b.config(bg=bg))
 
-            tk.Frame(slot, bg=t["accent"], width=6, height=3).pack(pady=(0, 3))
+            tk.Frame(slot, bg=t["accent"], width=8, height=3).pack(pady=(0, 3))
 
+        # Right: Status Pill + Quick Power Button
         right_box = tk.Frame(bar, bg=t["shelf_bg"])
         right_box.pack(side="right", padx=12)
 
-        pill = tk.Frame(right_box, bg=t["pill_bg"], padx=12, pady=5, cursor="hand2")
-        pill.pack(side="left", pady=6)
+        pill = tk.Frame(right_box, bg=t["pill_bg"], padx=12, pady=6, cursor="hand2")
+        pill.pack(side="left", pady=7)
 
         self.ram_lbl = tk.Label(pill, text="RAM 35%", bg=t["pill_bg"], fg=t["ram_fg"], font=("Segoe UI", 9, "bold"), cursor="hand2")
         self.ram_lbl.pack(side="left", padx=(0, 10))
@@ -158,6 +164,23 @@ class ChromeOSLauncherPro:
         for widget in (pill, self.ram_lbl, self.bat_lbl, self.clock_lbl):
             widget.bind("<Button-1>", lambda e: self.popups.toggle_quick_settings())
 
+        # Direct Power Menu Trigger Button
+        tk.Button(
+            right_box,
+            text="⏻",
+            bg="#DC2626",
+            fg="white",
+            activebackground="#B91C1C",
+            activeforeground="white",
+            font=("Segoe UI", 10, "bold"),
+            relief="flat",
+            padx=9,
+            pady=5,
+            cursor="hand2",
+            command=self.popups.toggle_quick_settings,
+        ).pack(side="left", padx=(8, 4), pady=7)
+
+        # Hide Dock Button
         tk.Button(
             right_box,
             text="⌄",
@@ -167,10 +190,10 @@ class ChromeOSLauncherPro:
             activeforeground=t["text"],
             font=("Segoe UI", 12, "bold"),
             relief="flat",
-            padx=6,
+            padx=5,
             cursor="hand2",
             command=self.root.withdraw,
-        ).pack(side="right", padx=(6, 0))
+        ).pack(side="right")
 
     def _tick_clock(self):
         self.clock_lbl.config(text=datetime.datetime.now().strftime("%I:%M %p"))
