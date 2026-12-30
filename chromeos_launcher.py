@@ -28,7 +28,6 @@ class ChromeOSLauncherPro:
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
         self.root.attributes("-alpha", 0.96)
-        self.root.configure(bg="#202124")
 
         self._load_icons()
         self.popups = ChromeOSPopups(self.root, self.engine, self.icon_cache, self._build_shelf)
@@ -76,22 +75,25 @@ class ChromeOSLauncherPro:
             self.root.withdraw()
 
     def _build_shelf(self):
+        t = self.engine.get_theme()
+        self.root.configure(bg=t["shelf_bg"])
+
         for w in self.root.winfo_children():
             w.destroy()
 
-        bar = tk.Frame(self.root, bg="#202124", highlightbackground="#3C4043", highlightthickness=1)
+        bar = tk.Frame(self.root, bg=t["shelf_bg"], highlightbackground=t["border"], highlightthickness=1)
         bar.pack(fill="both", expand=True)
 
-        left_box = tk.Frame(bar, bg="#202124")
+        left_box = tk.Frame(bar, bg=t["shelf_bg"])
         left_box.pack(side="left", padx=12)
 
         tk.Button(
             left_box,
             text="◎",
-            bg="#303134",
-            fg="#8AB4F8",
-            activebackground="#3C4043",
-            activeforeground="#FFFFFF",
+            bg=t["pill_bg"],
+            fg=t["accent"],
+            activebackground=t["hover_bg"],
+            activeforeground=t["text"],
             font=("Segoe UI", 16, "bold"),
             relief="flat",
             width=3,
@@ -99,11 +101,11 @@ class ChromeOSLauncherPro:
             command=self.popups.toggle_drawer,
         ).pack(pady=6)
 
-        center_box = tk.Frame(bar, bg="#202124")
+        center_box = tk.Frame(bar, bg=t["shelf_bg"])
         center_box.pack(side="left", expand=True)
 
         for item in self.engine.apps[:10]:
-            slot = tk.Frame(center_box, bg="#202124", padx=5)
+            slot = tk.Frame(center_box, bg=t["shelf_bg"], padx=5)
             slot.pack(side="left")
 
             ic_key = item.get("icon_file", "app.png") + "_sm"
@@ -113,8 +115,8 @@ class ChromeOSLauncherPro:
                 btn = tk.Button(
                     slot,
                     image=photo,
-                    bg="#202124",
-                    activebackground="#3C4043",
+                    bg=t["shelf_bg"],
+                    activebackground=t["hover_bg"],
                     relief="flat",
                     bd=0,
                     cursor="hand2",
@@ -124,8 +126,8 @@ class ChromeOSLauncherPro:
                 btn = tk.Button(
                     slot,
                     text=item["name"][:2].upper(),
-                    bg="#303134",
-                    fg="white",
+                    bg=t["pill_bg"],
+                    fg=t["text"],
                     font=("Segoe UI", 10, "bold"),
                     width=3,
                     relief="flat",
@@ -133,24 +135,24 @@ class ChromeOSLauncherPro:
                     command=lambda it=item: (self.popups.close_all(), self.engine.launch_item(it)),
                 )
             btn.pack(pady=(5, 1))
-            btn.bind("<Enter>", lambda e, b=btn: b.config(bg="#35363A"))
-            btn.bind("<Leave>", lambda e, b=btn: b.config(bg="#202124"))
+            btn.bind("<Enter>", lambda e, b=btn, h=t["hover_bg"]: b.config(bg=h))
+            btn.bind("<Leave>", lambda e, b=btn, bg=t["shelf_bg"]: b.config(bg=bg))
 
-            tk.Frame(slot, bg="#8AB4F8", width=6, height=3).pack(pady=(0, 3))
+            tk.Frame(slot, bg=t["accent"], width=6, height=3).pack(pady=(0, 3))
 
-        right_box = tk.Frame(bar, bg="#202124")
+        right_box = tk.Frame(bar, bg=t["shelf_bg"])
         right_box.pack(side="right", padx=12)
 
-        pill = tk.Frame(right_box, bg="#303134", padx=12, pady=5, cursor="hand2")
+        pill = tk.Frame(right_box, bg=t["pill_bg"], padx=12, pady=5, cursor="hand2")
         pill.pack(side="left", pady=6)
 
-        self.ram_lbl = tk.Label(pill, text="RAM 35%", bg="#303134", fg="#81C995", font=("Segoe UI", 9, "bold"), cursor="hand2")
+        self.ram_lbl = tk.Label(pill, text="RAM 35%", bg=t["pill_bg"], fg=t["ram_fg"], font=("Segoe UI", 9, "bold"), cursor="hand2")
         self.ram_lbl.pack(side="left", padx=(0, 10))
 
-        self.bat_lbl = tk.Label(pill, text="🔋 100%", bg="#303134", fg="#E8EAED", font=("Segoe UI", 9, "bold"), cursor="hand2")
+        self.bat_lbl = tk.Label(pill, text="🔋 100%", bg=t["pill_bg"], fg=t["text"], font=("Segoe UI", 9, "bold"), cursor="hand2")
         self.bat_lbl.pack(side="left", padx=(0, 10))
 
-        self.clock_lbl = tk.Label(pill, text="12:00 AM", bg="#303134", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), cursor="hand2")
+        self.clock_lbl = tk.Label(pill, text="12:00 AM", bg=t["pill_bg"], fg=t["text"], font=("Segoe UI", 9, "bold"), cursor="hand2")
         self.clock_lbl.pack(side="left")
 
         for widget in (pill, self.ram_lbl, self.bat_lbl, self.clock_lbl):
@@ -159,10 +161,10 @@ class ChromeOSLauncherPro:
         tk.Button(
             right_box,
             text="⌄",
-            bg="#202124",
-            fg="#9AA0A6",
-            activebackground="#303134",
-            activeforeground="white",
+            bg=t["shelf_bg"],
+            fg=t["subtext"],
+            activebackground=t["pill_bg"],
+            activeforeground=t["text"],
             font=("Segoe UI", 12, "bold"),
             relief="flat",
             padx=6,
