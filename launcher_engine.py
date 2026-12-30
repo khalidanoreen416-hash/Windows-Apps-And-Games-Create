@@ -6,7 +6,58 @@ import webbrowser
 import ctypes
 import psutil
 
-CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".prolite_chromeos_v2.json")
+CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".prolite_chromeos_v3.json")
+
+THEMES = {
+    "ChromeOS Dark": {
+        "shelf_bg": "#202124",
+        "pill_bg": "#303134",
+        "hover_bg": "#3C4043",
+        "border": "#3C4043",
+        "text": "#FFFFFF",
+        "subtext": "#9AA0A6",
+        "accent": "#8AB4F8",
+        "btn_primary": "#1A73E8",
+        "ram_fg": "#81C995",
+        "footer_bg": "#171717",
+    },
+    "ChromeOS Light": {
+        "shelf_bg": "#F1F3F4",
+        "pill_bg": "#FFFFFF",
+        "hover_bg": "#E8EAED",
+        "border": "#DADCE0",
+        "text": "#202124",
+        "subtext": "#5F6368",
+        "accent": "#1A73E8",
+        "btn_primary": "#1A73E8",
+        "ram_fg": "#188038",
+        "footer_bg": "#E8EAED",
+    },
+    "Material Ocean": {
+        "shelf_bg": "#0F172A",
+        "pill_bg": "#1E293B",
+        "hover_bg": "#334155",
+        "border": "#334155",
+        "text": "#F8FAFC",
+        "subtext": "#94A3B8",
+        "accent": "#38BDF8",
+        "btn_primary": "#0284C7",
+        "ram_fg": "#34D399",
+        "footer_bg": "#090D16",
+    },
+    "Material Emerald": {
+        "shelf_bg": "#062019",
+        "pill_bg": "#0D3328",
+        "hover_bg": "#144D3D",
+        "border": "#1B634F",
+        "text": "#ECFDF5",
+        "subtext": "#6EE7B7",
+        "accent": "#34D399",
+        "btn_primary": "#059669",
+        "ram_fg": "#A7F3D0",
+        "footer_bg": "#041510",
+    },
+}
 
 DEFAULT_APPS = [
     {"name": "Chrome", "icon_file": "chrome.png", "target": "https://google.com", "type": "web"},
@@ -19,7 +70,9 @@ DEFAULT_APPS = [
 
 class LauncherEngine:
     def __init__(self):
-        self.apps = self.load_apps()
+        self.theme_name = "ChromeOS Dark"
+        self.apps = list(DEFAULT_APPS)
+        self.load_config()
         self.browser_path = self._find_chromium_browser()
 
     def _find_chromium_browser(self):
@@ -36,23 +89,33 @@ class LauncherEngine:
                 return path
         return shutil.which("chrome") or shutil.which("msedge") or ""
 
-    def load_apps(self):
+    def load_config(self):
         if os.path.exists(CONFIG_PATH):
             try:
                 with open(CONFIG_PATH, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                    if isinstance(data, list) and data:
-                        return data
+                    if isinstance(data, dict):
+                        if data.get("theme") in THEMES:
+                            self.theme_name = data["theme"]
+                        if isinstance(data.get("apps"), list) and data["apps"]:
+                            self.apps = data["apps"]
             except Exception:
                 pass
-        return list(DEFAULT_APPS)
 
-    def save_apps(self):
+    def save_config(self):
         try:
             with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-                json.dump(self.apps, f, indent=2)
+                json.dump({"theme": self.theme_name, "apps": self.apps}, f, indent=2)
         except Exception:
             pass
+
+    def get_theme(self):
+        return THEMES.get(self.theme_name, THEMES["ChromeOS Dark"])
+
+    def set_theme(self, name):
+        if name in THEMES:
+            self.theme_name = name
+            self.save_config()
 
     def add_custom_app(self, name, target):
         is_web = target.startswith(("http://", "https://"))
@@ -63,7 +126,7 @@ class LauncherEngine:
             "type": "web" if is_web else "exe",
         }
         self.apps.append(item)
-        self.save_apps()
+        self.save_config()
 
     def launch_item(self, item):
         target = item.get("target", "")
