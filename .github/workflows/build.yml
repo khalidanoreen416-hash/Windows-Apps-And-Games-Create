@@ -54,6 +54,12 @@ jobs:
           iscc jarvis_installer.iss
           Copy-Item Output\JarvisAssistant_Setup.exe docs\JarvisAssistant_Setup.exe -Force
 
+      - name: Build App 4 - Bulk Video & Image Creator Pro
+        run: |
+          pyinstaller --onefile --windowed --icon=media.ico --add-data "media.ico;." --collect-all imageio_ffmpeg --name "MediaCreator" media_creator.py
+          iscc media_installer.iss
+          Copy-Item Output\MediaCreator_Setup.exe docs\MediaCreator_Setup.exe -Force
+
       - name: Publish Official Website
         uses: peaceiris/actions-gh-pages@v4
         with:
