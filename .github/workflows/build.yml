@@ -60,6 +60,12 @@ jobs:
           iscc media_installer.iss
           Copy-Item Output\MediaCreator_Setup.exe docs\MediaCreator_Setup.exe -Force
 
+      - name: Build App 5 - ChromeOS Launcher Pro
+        run: |
+          pyinstaller --onefile --windowed --icon=launcher.ico --add-data "launcher.ico;." --name "ChromeOSLauncher" chromeos_launcher.py
+          iscc launcher_installer.iss
+          Copy-Item Output\ChromeOSLauncher_Setup.exe docs\ChromeOSLauncher_Setup.exe -Force
+
       - name: Publish Official Website
         uses: peaceiris/actions-gh-pages@v4
         with:
