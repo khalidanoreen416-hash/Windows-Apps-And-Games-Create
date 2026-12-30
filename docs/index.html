@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ProLite Windows Hub — Official Apps & Games Store</title>
+  <title>ProLite Windows Hub — Official Apps & 3D Games Store</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: #0B1120; color: #F8FAFC; line-height: 1.6; }
-    nav { background: #0F172A; border-bottom: 1px solid #1E293B; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    nav { background: #0F172A; border-bottom: 1px solid #1E293B; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 50; }
     .brand { font-size: 20px; font-weight: 800; color: #FFFFFF; }
     .brand span { color: #38BDF8; }
     .nav-links a { color: #94A3B8; text-decoration: none; margin-left: 14px; font-size: 13px; font-weight: 600; }
@@ -17,6 +17,8 @@
     h1 { font-size: 38px; font-weight: 800; margin-bottom: 10px; }
     .subtitle { max-width: 600px; margin: 0 auto; color: #94A3B8; font-size: 16px; }
     .container { max-width: 1120px; margin: 45px auto; padding: 0 20px; }
+    .sec-title { font-size: 26px; font-weight: 800; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; border-left: 4px solid #38BDF8; padding-left: 12px; }
+    .sec-title-game { border-left-color: #F43F5E; margin-top: 55px; }
     .apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px; }
     .app-card { background: #1E293B; border: 1px solid #334155; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
     .ui-preview { padding: 16px; background: #0F172A; border-bottom: 1px solid #334155; }
@@ -27,6 +29,7 @@
     .mock-bar-purple { background: #7C3AED; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
     .mock-bar-amber { background: #D97706; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
     .mock-bar-cyan { background: #0284C7; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
+    .mock-bar-rose { background: #E11D48; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
     .mock-body { padding: 12px; }
     .mock-prog { height: 8px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin: 8px 0; }
     .mock-fill-blue { width: 74%; height: 100%; background: #0078D7; }
@@ -41,6 +44,7 @@
     .b-purple { background: rgba(124, 58, 237, 0.25); color: #C4B5FD; }
     .b-amber { background: rgba(217, 119, 6, 0.25); color: #FBBF24; }
     .b-cyan { background: rgba(2, 132, 199, 0.25); color: #7DD3FC; }
+    .b-rose { background: rgba(225, 29, 72, 0.25); color: #FDA4AF; }
     .b-gray { background: #334155; color: #CBD5E1; }
     .card-body h2 { font-size: 21px; margin-bottom: 8px; }
     .card-body p { color: #94A3B8; font-size: 14px; margin-bottom: 14px; }
@@ -58,6 +62,8 @@
     .btn-amber:hover { background: #B45309; }
     .btn-cyan { background: #0284C7; color: #FFFFFF; }
     .btn-cyan:hover { background: #0369A1; }
+    .btn-rose { background: #E11D48; color: #FFFFFF; }
+    .btn-rose:hover { background: #BE123C; }
     .btn-outline { background: transparent; color: #E2E8F0; border: 1px solid #475569; margin-bottom: 0; }
     .btn-outline:hover { background: #334155; }
     footer { text-align: center; padding: 30px 20px; color: #64748B; font-size: 13px; border-top: 1px solid #1E293B; margin-top: 60px; }
@@ -68,7 +74,8 @@
   <nav>
     <div class="brand">⚡ ProLite <span>Windows Hub</span></div>
     <div class="nav-links">
-      <a href="./index.html">All Apps (5)</a>
+      <a href="#apps">Windows Apps (5)</a>
+      <a href="#games">3D Games (1)</a>
       <a href="./ram-optimizer.html">RAM Optimizer</a>
       <a href="./jarvis-assistant.html">Jarvis AI</a>
       <a href="./media-creator.html">Media Creator</a>
@@ -78,11 +85,12 @@
 
   <header>
     <div class="pill">2GB RAM Friendly • Windows 7 / 8 / 10 / 11</div>
-    <h1>Fast & Lightweight Windows Software</h1>
-    <p class="subtitle">Official download hub for lightweight desktop utilities built for low-spec PCs.</p>
+    <h1>Windows Apps & 3D Games Portal</h1>
+    <p class="subtitle">Official download hub for lightweight desktop utilities and high-graphics 3D games built for low-spec PCs.</p>
   </header>
 
   <div class="container">
+    <h2 class="sec-title" id="apps">💻 Windows Apps & Utilities</h2>
     <div class="apps-grid">
 
       <!-- APP 1: FastDownloader Pro -->
@@ -156,16 +164,3 @@
         <div>
           <div class="ui-preview">
             <div class="mock-win-dark">
-              <div class="mock-bar-purple"><span>🤖 Jarvis AI Assistant Pro</span><span>Voice: ON</span></div>
-              <div class="mock-body">
-                <div style="color:#C4B5FD; margin-bottom:4px;"><strong>You:</strong> Check RAM & Open Chrome</div>
-                <div style="color:#E2E8F0;"><strong>Jarvis:</strong> Memory is 38% used. Opening Chrome...</div>
-              </div>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="badges">
-              <span class="badge b-purple">APP #3 • AI ASSISTANT</span>
-              <span class="badge b-gray">v1.0 • Offline TTS</span>
-            </div>
-            <h2>Jarvis AI Assistant Pro</h2>
