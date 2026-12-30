@@ -2,4 +2,5 @@ requests
 pillow
 pystray
 psutil
+pyttsx3
 pyinstaller
