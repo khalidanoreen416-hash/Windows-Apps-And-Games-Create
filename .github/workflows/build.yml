@@ -48,6 +48,12 @@ jobs:
           iscc optimizer_installer.iss
           Copy-Item Output\RamOptimizer_Setup.exe docs\RamOptimizer_Setup.exe -Force
 
+      - name: Build App 3 - Jarvis AI Assistant Pro
+        run: |
+          pyinstaller --onefile --windowed --icon=jarvis.ico --add-data "jarvis.ico;." --name "JarvisAssistant" jarvis.py
+          iscc jarvis_installer.iss
+          Copy-Item Output\JarvisAssistant_Setup.exe docs\JarvisAssistant_Setup.exe -Force
+
       - name: Publish Official Website
         uses: peaceiris/actions-gh-pages@v4
         with:
