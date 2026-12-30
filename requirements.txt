@@ -3,4 +3,5 @@ pillow
 pystray
 psutil
 pyttsx3
+imageio-ffmpeg
 pyinstaller
