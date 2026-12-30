@@ -1,4 +1,4 @@
-name: Build & Deploy Official Website
+name: Build & Deploy All Apps
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate HD App & Extension Icons
+      - name: Generate All App & Extension Icons
         run: |
           python make_icon.py
 
@@ -36,14 +36,17 @@ jobs:
           New-Item -ItemType Directory -Force -Path docs
           Compress-Archive -Path extension\* -DestinationPath docs\FastDownloader_Extension.zip -Force
 
-      - name: Build Windows EXE with Custom Icon
+      - name: Build App 1 - FastDownloader Pro
         run: |
           pyinstaller --onefile --windowed --icon=app.ico --add-data "app.ico;." --name "FastDownloader" downloader.py
-
-      - name: Compile Windows Setup Installer (Inno Setup)
-        run: |
           iscc installer.iss
           Copy-Item Output\FastDownloader_Setup.exe docs\FastDownloader_Setup.exe -Force
+
+      - name: Build App 2 - RAM Optimizer Pro
+        run: |
+          pyinstaller --onefile --windowed --icon=optimizer.ico --add-data "optimizer.ico;." --name "RamOptimizer" optimizer.py
+          iscc optimizer_installer.iss
+          Copy-Item Output\RamOptimizer_Setup.exe docs\RamOptimizer_Setup.exe -Force
 
       - name: Publish Official Website
         uses: peaceiris/actions-gh-pages@v4
