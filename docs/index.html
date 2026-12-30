@@ -5,191 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ProLite Windows Hub — Official Apps & Games Store</title>
   <style>
-    :root {
-      --bg: #0B1120;
-      --surface: #1E293B;
-      --surface-hover: #263349;
-      --border: #334155;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
-      --blue: #0078D7;
-      --blue-light: #38BDF8;
-      --green: #10B981;
-      --purple: #8B5CF6;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
-
-    /* Navbar */
-    nav {
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand { font-size: 20px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
-    .brand span { color: var(--blue-light); }
-    .nav-links { display: flex; gap: 18px; font-size: 14px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; transition: 0.2s; }
-    .nav-links a:hover { color: #fff; }
-
-    /* Hero Section */
-    header {
-      background: radial-gradient(circle at top right, rgba(0, 120, 215, 0.28), transparent 50%),
-                  radial-gradient(circle at top left, rgba(16, 185, 129, 0.22), transparent 50%);
-      padding: 65px 20px 50px;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .pill {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--blue-light);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-    h1 { font-size: 42px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px; }
-    .subtitle { max-width: 640px; margin: 0 auto 28px; color: var(--muted); font-size: 17px; }
-
-    /* Search & Filter Bar */
-    .controls {
-      max-width: 720px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      align-items: center;
-    }
-    .search-box {
-      width: 100%;
-      max-width: 460px;
-      padding: 12px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: #fff;
-      font-size: 15px;
-      outline: none;
-    }
-    .search-box:focus { border-color: var(--blue-light); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .tab-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 7px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .tab-btn.active, .tab-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-    /* Main Container */
-    .container { max-width: 1080px; margin: 45px auto; padding: 0 20px; }
+    body { background: #0B1120; color: #F8FAFC; line-height: 1.6; }
+    nav { background: #0F172A; border-bottom: 1px solid #1E293B; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 20px; font-weight: 800; color: #FFFFFF; }
+    .brand span { color: #38BDF8; }
+    .nav-links a { color: #94A3B8; text-decoration: none; margin-left: 18px; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: #FFFFFF; }
+    header { background: linear-gradient(135deg, #0F172A, #1E293B); padding: 60px 20px; text-align: center; border-bottom: 1px solid #334155; }
+    .pill { display: inline-block; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38BDF8; padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    h1 { font-size: 38px; font-weight: 800; margin-bottom: 10px; }
+    .subtitle { max-width: 600px; margin: 0 auto; color: #94A3B8; font-size: 16px; }
+    .container { max-width: 1040px; margin: 45px auto; padding: 0 20px; }
     .apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; }
-
-    /* App Card */
-    .app-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .app-card:hover { transform: translateY(-4px); border-color: #475569; }
-
-    /* Mini UI Mockup Preview inside Card */
-    .ui-preview {
-      padding: 18px;
-      background: #0F172A;
-      border-bottom: 1px solid var(--border);
-    }
-    .mock-win {
-      background: #F8FAFC;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-      color: #1E293B;
-      font-size: 12px;
-    }
-    .mock-bar-blue { background: #0078D7; color: #fff; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
-    .mock-bar-green { background: #059669; color: #fff; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
+    .app-card { background: #1E293B; border: 1px solid #334155; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .ui-preview { padding: 18px; background: #0F172A; border-bottom: 1px solid #334155; }
+    .mock-win { background: #F8FAFC; border-radius: 8px; overflow: hidden; color: #1E293B; font-size: 12px; }
+    .mock-bar-blue { background: #0078D7; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
+    .mock-bar-green { background: #059669; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
     .mock-body { padding: 12px; }
     .mock-prog { height: 8px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin: 8px 0; }
-    .mock-fill-blue { width: 72%; height: 100%; background: #0078D7; }
-    .mock-fill-green { width: 38%; height: 100%; background: #10B981; }
+    .mock-fill-blue { width: 74%; height: 100%; background: #0078D7; }
+    .mock-fill-green { width: 35%; height: 100%; background: #10B981; }
     .mock-meta { display: flex; justify-content: space-between; color: #64748B; font-size: 11px; }
-
-    /* Card Content */
     .card-body { padding: 24px; flex-grow: 1; }
     .badges { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
     .b-blue { background: rgba(0, 120, 215, 0.22); color: #38BDF8; }
     .b-green { background: rgba(16, 185, 129, 0.22); color: #34D399; }
     .b-gray { background: #334155; color: #CBD5E1; }
-
     .card-body h2 { font-size: 22px; margin-bottom: 8px; }
-    .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
-    .feat-list { list-style: none; margin-bottom: 18px; font-size: 13px; color: #CBD5E1; }
+    .card-body p { color: #94A3B8; font-size: 14px; margin-bottom: 16px; }
+    .feat-list { list-style: none; font-size: 13px; color: #CBD5E1; }
     .feat-list li { margin-bottom: 6px; }
-
     .card-footer { padding: 0 24px 24px; }
-    .btn {
-      display: block;
-      text-align: center;
-      padding: 13px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
-      margin-bottom: 10px;
-      transition: 0.2s;
-    }
-    .btn-blue { background: var(--blue); color: #fff; }
+    .btn { display: block; text-align: center; padding: 13px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 10px; }
+    .btn-blue { background: #0078D7; color: #FFFFFF; }
     .btn-blue:hover { background: #0284C7; }
-    .btn-green { background: var(--green); color: #fff; }
+    .btn-green { background: #10B981; color: #FFFFFF; }
     .btn-green:hover { background: #059669; }
-    .btn-outline { background: transparent; color: #E2E8F0; border: 1px solid var(--border); margin-bottom: 0; }
-    .btn-outline:hover { background: var(--surface-hover); }
-
-    /* Guide Section */
-    .guide-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      margin-top: 45px;
-    }
-    .guide-box h3 { font-size: 20px; margin-bottom: 14px; color: var(--blue-light); }
-    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; font-size: 14px; color: #CBD5E1; }
-    .guide-item { background: #0F172A; padding: 16px; border-radius: 10px; border: 1px solid var(--border); }
-    .guide-item strong { color: #fff; display: block; margin-bottom: 6px; }
-
-    footer {
-      text-align: center;
-      padding: 32px 20px;
-      color: var(--muted);
-      font-size: 13px;
-      border-top: 1px solid var(--border);
-      margin-top: 60px;
-    }
+    .btn-outline { background: transparent; color: #E2E8F0; border: 1px solid #475569; margin-bottom: 0; }
+    .btn-outline:hover { background: #334155; }
+    footer { text-align: center; padding: 30px 20px; color: #64748B; font-size: 13px; border-top: 1px solid #1E293B; margin-top: 60px; }
   </style>
 </head>
 <body>
@@ -197,65 +54,92 @@
   <nav>
     <div class="brand">⚡ ProLite <span>Windows Hub</span></div>
     <div class="nav-links">
-      <a href="#apps">Apps & Tools</a>
-      <a href="#guide">Install Guide</a>
+      <a href="./index.html">Home</a>
+      <a href="./ram-optimizer.html">RAM Optimizer Page</a>
     </div>
   </nav>
 
   <header>
-    <div class="pill">Optimized for 2GB RAM • Windows 7 / 8 / 10 / 11</div>
+    <div class="pill">2GB RAM Friendly • Windows 7 / 8 / 10 / 11</div>
     <h1>Fast & Lightweight Windows Software</h1>
-    <p class="subtitle">Download high-speed utilities built specifically for low-end PCs without heavy background bloat.</p>
-
-    <div class="controls">
-      <input type="text" id="searchInput" class="search-box" placeholder="Search apps (e.g. Downloader, RAM, Optimizer)...">
-      <div class="tabs">
-        <button class="tab-btn active" data-filter="all">All Software (2)</button>
-        <button class="tab-btn" data-filter="internet">Internet & Downloaders</button>
-        <button class="tab-btn" data-filter="system">System & RAM Boosters</button>
-      </div>
-    </div>
+    <p class="subtitle">Official download portal for lightweight desktop utilities built for low-spec PCs.</p>
   </header>
 
-  <div class="container" id="apps">
-    <div class="apps-grid" id="appsGrid">
+  <div class="container">
+    <div class="apps-grid">
 
-      <!-- APP 1: FastDownloader Pro -->
-      <div class="app-card" data-category="internet" data-name="fastdownloader pro download accelerator extension">
+      <!-- APP 1 CARD: FastDownloader Pro -->
+      <div class="app-card">
         <div>
           <div class="ui-preview">
             <div class="mock-win">
               <div class="mock-bar-blue"><span>⚡ FastDownloader Pro</span><span>8x Speed</span></div>
               <div class="mock-body">
-                <div><strong>Downloading:</strong> Game_Setup_Pack.zip</div>
+                <div><strong>Downloading:</strong> Setup_Package.zip</div>
                 <div class="mock-prog"><div class="mock-fill-blue"></div></div>
-                <div class="mock-meta"><span>72.4% • 8 Connections</span><span>ETA: 14s</span></div>
+                <div class="mock-meta"><span>74% • 8 Connections</span><span>ETA: 12s</span></div>
               </div>
             </div>
           </div>
-
           <div class="card-body">
             <div class="badges">
-              <span class="badge b-blue">INTERNET</span>
-              <span class="badge b-gray">v1.0 • ~12 MB</span>
-              <span class="badge b-gray">System Tray</span>
+              <span class="badge b-blue">APP #1 • DOWNLOADER</span>
+              <span class="badge b-gray">v1.0 • System Tray</span>
             </div>
             <h2>FastDownloader Pro</h2>
-            <p>IDM-style multi-threaded download manager that splits files into 8 parallel streams and catches browser downloads automatically.</p>
+            <p>IDM-style multi-threaded download accelerator with background System Tray support and browser extension.</p>
             <ul class="feat-list">
-              <li>✔ Up to 8x faster multi-thread downloading</li>
+              <li>✔ 8x parallel multi-thread downloading</li>
+              <li>✔ Chrome, Edge, Brave & Opera auto-catch</li>
               <li>✔ Runs silently in Windows System Tray</li>
-              <li>✔ Chrome, Edge, Brave & Opera extension included</li>
             </ul>
           </div>
         </div>
-
         <div class="card-footer">
-          <a href="./FastDownloader_Setup.exe" class="btn btn-blue" download>⬇ Download Windows Setup (.exe)</a>
+          <a href="./FastDownloader_Setup.exe" class="btn btn-blue" download>⬇ Download FastDownloader (.exe)</a>
           <a href="./FastDownloader_Extension.zip" class="btn btn-outline" download>🧩 Download Browser Extension (.zip)</a>
         </div>
       </div>
 
-      <!-- APP 2: RAM & System Optimizer Pro -->
-      <div class="app-card" data-category="system" data-name="ram system optimizer pro memory cleaner game mode booster">
+      <!-- APP 2 CARD: RAM Optimizer Pro -->
+      <div class="app-card">
         <div>
+          <div class="ui-preview">
+            <div class="mock-win">
+              <div class="mock-bar-green"><span>🚀 RAM Optimizer Pro</span><span>2GB Edition</span></div>
+              <div class="mock-body">
+                <div><strong>Memory Usage:</strong> 35% (1,300 MB Free)</div>
+                <div class="mock-prog"><div class="mock-fill-green"></div></div>
+                <div class="mock-meta"><span>Temp Cleaned: 410 MB</span><span>Game Mode: Ready</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badges">
+              <span class="badge b-green">APP #2 • OPTIMIZER</span>
+              <span class="badge b-gray">v1.0 • ~11 MB</span>
+            </div>
+            <h2>RAM & System Optimizer Pro</h2>
+            <p>One-click memory cleaner, Windows Temp/Prefetch junk remover, and Game Mode booster for low-RAM PCs.</p>
+            <ul class="feat-list">
+              <li>✔ Instant Windows Working-Set RAM boost</li>
+              <li>✔ Deep Temp & Prefetch junk file cleaner</li>
+              <li>✔ 1-Click Game Mode to kill background bloat</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card-footer">
+          <a href="./RamOptimizer_Setup.exe" class="btn btn-green" download>⬇ Download RAM Optimizer (.exe)</a>
+          <a href="./ram-optimizer.html" class="btn btn-outline">🔗 Open Dedicated Optimizer Page</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    ProLite Windows Hub • Official Automated Releases
+  </footer>
+
+</body>
+</html>
