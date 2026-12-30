@@ -62,7 +62,7 @@ jobs:
 
       - name: Build App 5 - ChromeOS Launcher Pro
         run: |
-          pyinstaller --onefile --windowed --icon=launcher.ico --add-data "launcher.ico;." --name "ChromeOSLauncher" chromeos_launcher.py
+          pyinstaller --onefile --windowed --icon=launcher.ico --add-data "launcher.ico;." --add-data "shelf_icons;shelf_icons" --name "ChromeOSLauncher" chromeos_launcher.py
           iscc launcher_installer.iss
           Copy-Item Output\ChromeOSLauncher_Setup.exe docs\ChromeOSLauncher_Setup.exe -Force
 
