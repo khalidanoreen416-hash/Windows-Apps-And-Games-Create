@@ -5,7 +5,7 @@ def create_icons():
     size = 256
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-
+ 
     # Rounded Blue Background
     draw.rounded_rectangle([(12, 12), (244, 244)], radius=55, fill="#0078D7")
 
