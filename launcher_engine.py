@@ -6,16 +6,15 @@ import webbrowser
 import ctypes
 import psutil
 
-CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".prolite_chromeos_shelf.json")
+CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".prolite_chromeos_v2.json")
 
 DEFAULT_APPS = [
-    {"name": "YouTube", "icon": "▶", "color": "#EF4444", "target": "https://youtube.com", "type": "web"},
-    {"name": "TikTok", "icon": "🎵", "color": "#EC4899", "target": "https://tiktok.com", "type": "web"},
-    {"name": "Instagram", "icon": "📷", "color": "#F59E0B", "target": "https://instagram.com", "type": "web"},
-    {"name": "WhatsApp", "icon": "💬", "color": "#10B981", "target": "https://whatsapp.com", "type": "web"},
-    {"name": "Google", "icon": "🌐", "color": "#3B82F6", "target": "https://google.com", "type": "web"},
-    {"name": "Files", "icon": "📁", "color": "#0EA5E9", "target": "explorer.exe", "type": "exe"},
-    {"name": "Notepad", "icon": "📝", "color": "#8B5CF6", "target": "notepad.exe", "type": "exe"},
+    {"name": "Chrome", "icon_file": "chrome.png", "target": "https://google.com", "type": "web"},
+    {"name": "YouTube", "icon_file": "youtube.png", "target": "https://youtube.com", "type": "web"},
+    {"name": "TikTok", "icon_file": "tiktok.png", "target": "https://tiktok.com", "type": "web"},
+    {"name": "Instagram", "icon_file": "instagram.png", "target": "https://instagram.com", "type": "web"},
+    {"name": "WhatsApp", "icon_file": "whatsapp.png", "target": "https://whatsapp.com", "type": "web"},
+    {"name": "Files", "icon_file": "files.png", "target": "explorer.exe", "type": "exe"},
 ]
 
 class LauncherEngine:
@@ -58,9 +57,8 @@ class LauncherEngine:
     def add_custom_app(self, name, target):
         is_web = target.startswith(("http://", "https://"))
         item = {
-            "name": name.strip()[:16],
-            "icon": "🌐" if is_web else "⚡",
-            "color": "#06B6D4" if is_web else "#6366F1",
+            "name": name.strip()[:14],
+            "icon_file": "chrome.png" if is_web else "app.png",
             "target": target.strip(),
             "type": "web" if is_web else "exe",
         }
@@ -71,7 +69,6 @@ class LauncherEngine:
         target = item.get("target", "")
         if item.get("type") == "web" or target.startswith(("http://", "https://")):
             if self.browser_path:
-                # Opens in clean ChromeOS-style frameless app window (saves RAM)
                 subprocess.Popen([self.browser_path, f"--app={target}"])
             else:
                 webbrowser.open(target)
@@ -81,16 +78,30 @@ class LauncherEngine:
             except Exception:
                 subprocess.Popen(target, shell=True)
 
-    def get_status(self):
-        mem = psutil.virtual_memory().percent
+    def get_battery_text(self):
         bat = psutil.sensors_battery()
-        bat_str = f"🔋 {bat.percent}%" if bat else "🔌 AC"
-        return f"{bat_str}  •  RAM {mem:.0f}%"
+        return f"{bat.percent}%" if bat else "AC"
+
+    def get_ram_text(self):
+        mem = psutil.virtual_memory()
+        return f"{mem.percent:.0f}%"
 
     def system_action(self, action):
         if action == "lock":
             ctypes.windll.user32.LockWorkStation()
         elif action == "taskmgr":
             os.system("start taskmgr")
+        elif action == "settings":
+            os.system("start ms-settings:")
+        elif action == "wifi":
+            os.system("start ms-availablenetworks:")
+        elif action == "vol_up":
+            for _ in range(4):
+                ctypes.windll.user32.keybd_event(0xAF, 0, 0, 0)
+        elif action == "vol_down":
+            for _ in range(4):
+                ctypes.windll.user32.keybd_event(0xAE, 0, 0, 0)
+        elif action == "mute":
+            ctypes.windll.user32.keybd_event(0xAD, 0, 0, 0)
         elif action == "shutdown":
             os.system("shutdown /s /t 5")
