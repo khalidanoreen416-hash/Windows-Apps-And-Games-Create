@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
   build-and-deploy:
@@ -47,11 +45,8 @@ jobs:
           iscc installer.iss
           Copy-Item Output\FastDownloader_Setup.exe docs\FastDownloader_Setup.exe -Force
 
-      - name: Upload Official Website Bundle
-        uses: actions/upload-pages-artifact@v3
+      - name: Publish Official Website
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: docs
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
