@@ -3,10 +3,10 @@ import sys
 import datetime
 import threading
 import tkinter as tk
-from tkinter import simpledialog, filedialog
-from PIL import Image
+from PIL import Image, ImageTk
 import pystray
 from launcher_engine import LauncherEngine
+from launcher_popups import ChromeOSPopups
 
 def resource_path(relative_path):
     try:
@@ -19,31 +19,39 @@ class ChromeOSLauncherPro:
     def __init__(self, root):
         self.root = root
         self.engine = LauncherEngine()
-        self.drawer_win = None
+        self.icon_cache = {}
 
         self.icon_file = resource_path("launcher.ico")
         if os.path.exists(self.icon_file):
             self.root.iconbitmap(self.icon_file)
 
-        # Frameless Always-on-Top Floating Shelf at Bottom of Screen
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.attributes("-alpha", 0.94)
-        self.root.configure(bg="#111827")
+        self.root.attributes("-alpha", 0.96)
+        self.root.configure(bg="#202124")
+
+        self._load_icons()
+        self.popups = ChromeOSPopups(self.root, self.engine, self.icon_cache, self._build_shelf)
 
         self._position_shelf()
         self._build_shelf()
         self._setup_tray()
         self._tick_clock()
 
+    def _load_icons(self):
+        names = ("chrome.png", "youtube.png", "tiktok.png", "instagram.png", "whatsapp.png", "files.png", "app.png")
+        for name in names:
+            p = resource_path(os.path.join("shelf_icons", name))
+            if os.path.exists(p):
+                img_sm = Image.open(p).resize((30, 30), Image.Resampling.LANCZOS)
+                img_lg = Image.open(p).resize((44, 44), Image.Resampling.LANCZOS)
+                self.icon_cache[name + "_sm"] = ImageTk.PhotoImage(img_sm)
+                self.icon_cache[name + "_lg"] = ImageTk.PhotoImage(img_lg)
+
     def _position_shelf(self):
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
-        shelf_w = min(sw - 40, 880)
-        shelf_h = 54
-        x = (sw - shelf_w) // 2
-        y = sh - shelf_h - 46  # Sits cleanly right above Windows taskbar
-        self.root.geometry(f"{shelf_w}x{shelf_h}+{x}+{y}")
+        self.root.geometry(f"{sw}x52+0+{sh - 52}")
 
     def _setup_tray(self):
         def toggle_bar(icon, item):
@@ -53,10 +61,10 @@ class ChromeOSLauncherPro:
             icon.stop()
             self.root.after(0, self.root.destroy)
 
-        img = Image.open(self.icon_file) if os.path.exists(self.icon_file) else Image.new("RGB", (64, 64), "#0284C7")
+        img = Image.open(self.icon_file) if os.path.exists(self.icon_file) else Image.new("RGB", (64, 64), "#1A73E8")
         menu = pystray.Menu(
             pystray.MenuItem("Show / Hide ChromeOS Shelf", toggle_bar, default=True),
-            pystray.MenuItem("Exit Launcher", quit_app),
+            pystray.MenuItem("Exit ChromeOS Launcher", quit_app),
         )
         self.tray = pystray.Icon("ChromeOSLauncher", img, "ChromeOS Launcher Pro", menu)
         threading.Thread(target=self.tray.run, daemon=True).start()
@@ -71,166 +79,102 @@ class ChromeOSLauncherPro:
         for w in self.root.winfo_children():
             w.destroy()
 
-        bar = tk.Frame(self.root, bg="#111827", highlightbackground="#374151", highlightthickness=1)
+        bar = tk.Frame(self.root, bg="#202124", highlightbackground="#3C4043", highlightthickness=1)
         bar.pack(fill="both", expand=True)
 
-        # Left: ChromeOS Circle Launcher Button
-        launcher_btn = tk.Button(
-            bar,
+        left_box = tk.Frame(bar, bg="#202124")
+        left_box.pack(side="left", padx=12)
+
+        tk.Button(
+            left_box,
             text="◎",
-            bg="#1F2937",
-            fg="#38BDF8",
-            activebackground="#374151",
-            activeforeground="white",
-            font=("Segoe UI", 15, "bold"),
+            bg="#303134",
+            fg="#8AB4F8",
+            activebackground="#3C4043",
+            activeforeground="#FFFFFF",
+            font=("Segoe UI", 16, "bold"),
             relief="flat",
             width=3,
             cursor="hand2",
-            command=self.toggle_drawer,
-        )
-        launcher_btn.pack(side="left", padx=(8, 10), pady=6)
+            command=self.popups.toggle_drawer,
+        ).pack(pady=6)
 
-        # Center: Pinned App Icons
-        apps_frame = tk.Frame(bar, bg="#111827")
-        apps_frame.pack(side="left", fill="y", pady=6)
+        center_box = tk.Frame(bar, bg="#202124")
+        center_box.pack(side="left", expand=True)
 
-        for item in self.engine.apps[:9]:
-            btn = tk.Button(
-                apps_frame,
-                text=f"{item['icon']} {item['name']}",
-                bg="#1F2937",
-                fg="#F9FAFB",
-                activebackground=item["color"],
-                activeforeground="white",
-                font=("Segoe UI", 9, "bold"),
-                relief="flat",
-                padx=10,
-                cursor="hand2",
-                command=lambda it=item: self.engine.launch_item(it),
-            )
-            btn.pack(side="left", padx=3, fill="y")
+        for item in self.engine.apps[:10]:
+            slot = tk.Frame(center_box, bg="#202124", padx=5)
+            slot.pack(side="left")
 
-        # Right: ChromeOS Status Pill (Time + Battery + RAM + Hide)
-        right_pill = tk.Frame(bar, bg="#1F2937", padx=10)
-        right_pill.pack(side="right", padx=8, pady=6, fill="y")
+            ic_key = item.get("icon_file", "app.png") + "_sm"
+            photo = self.icon_cache.get(ic_key)
 
-        hide_btn = tk.Button(
-            right_pill,
-            text="—",
-            bg="#1F2937",
-            fg="#9CA3AF",
-            font=("Segoe UI", 9, "bold"),
-            relief="flat",
-            cursor="hand2",
-            command=self.root.withdraw,
-        )
-        hide_btn.pack(side="right", padx=(6, 0))
-
-        self.clock_lbl = tk.Label(right_pill, text="12:00 PM", bg="#1F2937", fg="#FFFFFF", font=("Segoe UI", 9, "bold"))
-        self.clock_lbl.pack(side="right", padx=6)
-
-        self.stat_lbl = tk.Label(right_pill, text="RAM 40%", bg="#1F2937", fg="#93C5FD", font=("Segoe UI", 8, "bold"))
-        self.stat_lbl.pack(side="right", padx=4)
-
-    def _tick_clock(self):
-        now = datetime.datetime.now().strftime("%I:%M %p")
-        self.clock_lbl.config(text=now)
-        self.stat_lbl.config(text=self.engine.get_status())
-        self.root.after(2000, self._tick_clock)
-
-    def toggle_drawer(self):
-        if self.drawer_win and tk.Toplevel.winfo_exists(self.drawer_win):
-            self.drawer_win.destroy()
-            self.drawer_win = None
-            return
-
-        dw = tk.Toplevel(self.root)
-        self.drawer_win = dw
-        dw.overrideredirect(True)
-        dw.attributes("-topmost", True)
-        dw.attributes("-alpha", 0.96)
-        dw.configure(bg="#1E293B")
-
-        sw = self.root.winfo_screenwidth()
-        sh = self.root.winfo_screenheight()
-        w, h = 520, 380
-        dw.geometry(f"{w}x{h}+{(sw - w)//2}+{sh - h - 110}")
-
-        box = tk.Frame(dw, bg="#1E293B", highlightbackground="#475569", highlightthickness=1)
-        box.pack(fill="both", expand=True)
-
-        # Search Bar inside Drawer
-        top = tk.Frame(box, bg="#1E293B")
-        top.pack(fill="x", padx=16, pady=(14, 10))
-        tk.Label(top, text="🔍", bg="#1E293B", fg="#38BDF8", font=("Segoe UI", 12)).pack(side="left")
-
-        search_var = tk.StringVar()
-        entry = tk.Entry(top, textvariable=search_var, bg="#0F172A", fg="white", insertbackground="white", font=("Segoe UI", 11), relief="flat")
-        entry.pack(side="left", fill="x", expand=True, padx=8, ipady=5)
-        entry.focus_set()
-
-        tk.Button(top, text="✕", bg="#334155", fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=8, command=dw.destroy).pack(side="right")
-
-        # App Grid
-        grid_frame = tk.Frame(box, bg="#1E293B")
-        grid_frame.pack(fill="both", expand=True, padx=16, pady=4)
-
-        def render_grid(*args):
-            for child in grid_frame.winfo_children():
-                child.destroy()
-            q = search_var.get().lower().strip()
-            filtered = [a for a in self.engine.apps if q in a["name"].lower()]
-            for idx, item in enumerate(filtered[:12]):
-                r, c = divmod(idx, 4)
-                b = tk.Button(
-                    grid_frame,
-                    text=f"{item['icon']}\n{item['name']}",
-                    bg="#0F172A",
+            if photo:
+                btn = tk.Button(
+                    slot,
+                    image=photo,
+                    bg="#202124",
+                    activebackground="#3C4043",
+                    relief="flat",
+                    bd=0,
+                    cursor="hand2",
+                    command=lambda it=item: (self.popups.close_all(), self.engine.launch_item(it)),
+                )
+            else:
+                btn = tk.Button(
+                    slot,
+                    text=item["name"][:2].upper(),
+                    bg="#303134",
                     fg="white",
-                    activebackground=item["color"],
-                    font=("Segoe UI", 9, "bold"),
-                    width=12,
-                    height=3,
+                    font=("Segoe UI", 10, "bold"),
+                    width=3,
                     relief="flat",
                     cursor="hand2",
-                    command=lambda it=item: (dw.destroy(), self.engine.launch_item(it)),
+                    command=lambda it=item: (self.popups.close_all(), self.engine.launch_item(it)),
                 )
-                b.grid(row=r, column=c, padx=6, pady=6)
+            btn.pack(pady=(5, 1))
+            btn.bind("<Enter>", lambda e, b=btn: b.config(bg="#35363A"))
+            btn.bind("<Leave>", lambda e, b=btn: b.config(bg="#202124"))
 
-        search_var.trace_add("write", render_grid)
-        render_grid()
+            tk.Frame(slot, bg="#8AB4F8", width=6, height=3).pack(pady=(0, 3))
 
-        # Bottom Controls (Add Website / Add EXE / Power)
-        bottom = tk.Frame(box, bg="#0F172A", pady=10, padx=14)
-        bottom.pack(fill="x", side="bottom")
+        right_box = tk.Frame(bar, bg="#202124")
+        right_box.pack(side="right", padx=12)
 
-        tk.Button(bottom, text="+ Add Website", bg="#0284C7", fg="white", font=("Segoe UI", 8, "bold"), relief="flat", padx=10, pady=4, command=self._add_web_dialog).pack(side="left", padx=4)
-        tk.Button(bottom, text="+ Add PC App", bg="#059669", fg="white", font=("Segoe UI", 8, "bold"), relief="flat", padx=10, pady=4, command=self._add_exe_dialog).pack(side="left", padx=4)
+        pill = tk.Frame(right_box, bg="#303134", padx=12, pady=5, cursor="hand2")
+        pill.pack(side="left", pady=6)
 
-        tk.Button(bottom, text="⏻ Shutdown", bg="#DC2626", fg="white", font=("Segoe UI", 8, "bold"), relief="flat", padx=8, pady=4, command=lambda: self.engine.system_action("shutdown")).pack(side="right", padx=3)
-        tk.Button(bottom, text="🔒 Lock", bg="#334155", fg="white", font=("Segoe UI", 8, "bold"), relief="flat", padx=8, pady=4, command=lambda: self.engine.system_action("lock")).pack(side="right", padx=3)
+        self.ram_lbl = tk.Label(pill, text="RAM 35%", bg="#303134", fg="#81C995", font=("Segoe UI", 9, "bold"), cursor="hand2")
+        self.ram_lbl.pack(side="left", padx=(0, 10))
 
-    def _add_web_dialog(self):
-        if self.drawer_win:
-            self.drawer_win.destroy()
-        name = simpledialog.askstring("Add Web App", "App Name (e.g. Facebook):")
-        if not name:
-            return
-        url = simpledialog.askstring("Add Web App", "Website URL (e.g. https://facebook.com):")
-        if url:
-            if not url.startswith(("http://", "https://")):
-                url = "https://" + url
-            self.engine.add_custom_app(name, url)
-            self._build_shelf()
+        self.bat_lbl = tk.Label(pill, text="🔋 100%", bg="#303134", fg="#E8EAED", font=("Segoe UI", 9, "bold"), cursor="hand2")
+        self.bat_lbl.pack(side="left", padx=(0, 10))
 
-    def _add_exe_dialog(self):
-        if self.drawer_win:
-            self.drawer_win.destroy()
-        exe = filedialog.askopenfilename(title="Select Program (.exe)", filetypes=[("Programs", "*.exe")])
-        if exe:
-            name = os.path.splitext(os.path.basename(exe))[0]
-            self.engine.add_custom_app(name, exe)
-            self._build_shelf()
+        self.clock_lbl = tk.Label(pill, text="12:00 AM", bg="#303134", fg="#FFFFFF", font=("Segoe UI", 9, "bold"), cursor="hand2")
+        self.clock_lbl.pack(side="left")
+
+        for widget in (pill, self.ram_lbl, self.bat_lbl, self.clock_lbl):
+            widget.bind("<Button-1>", lambda e: self.popups.toggle_quick_settings())
+
+        tk.Button(
+            right_box,
+            text="⌄",
+            bg="#202124",
+            fg="#9AA0A6",
+            activebackground="#303134",
+            activeforeground="white",
+            font=("Segoe UI", 12, "bold"),
+            relief="flat",
+            padx=6,
+            cursor="hand2",
+            command=self.root.withdraw,
+        ).pack(side="right", padx=(6, 0))
+
+    def _tick_clock(self):
+        self.clock_lbl.config(text=datetime.datetime.now().strftime("%I:%M %p"))
+        self.ram_lbl.config(text=f"RAM {self.engine.get_ram_text()}")
+        self.bat_lbl.config(text=f"🔋 {self.engine.get_battery_text()}")
+        self.root.after(2000, self._tick_clock)
 
 if __name__ == "__main__":
     root = tk.Tk()
