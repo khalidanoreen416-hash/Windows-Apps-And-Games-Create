@@ -1,5 +1,6 @@
 import os
 import sys
+import atexit
 import datetime
 import threading
 import tkinter as tk
@@ -20,6 +21,11 @@ class ChromeOSLauncherPro:
         self.root = root
         self.engine = LauncherEngine()
         self.icon_cache = {}
+
+        # Hide native Windows Taskbar & apply active ChromeOS Wallpaper
+        self.engine.set_windows_taskbar_visible(False)
+        self.engine.apply_theme_wallpaper(self.engine.theme_name)
+        atexit.register(lambda: self.engine.set_windows_taskbar_visible(True))
 
         self.icon_file = resource_path("launcher.ico")
         if os.path.exists(self.icon_file):
@@ -50,31 +56,33 @@ class ChromeOSLauncherPro:
     def _position_shelf(self):
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
-        margin = 16
-        shelf_w = sw - (margin * 2)
-        shelf_h = 56
-        self.root.geometry(f"{shelf_w}x{shelf_h}+{margin}+{sh - shelf_h - 6}")
+        shelf_h = 54
+        # Sits right at the bottom edge replacing Windows Taskbar
+        self.root.geometry(f"{sw}x{shelf_h}+0+{sh - shelf_h}")
 
     def _setup_tray(self):
         def toggle_bar(icon, item):
             self.root.after(0, self._toggle_visibility)
 
         def quit_app(icon, item):
+            self.engine.set_windows_taskbar_visible(True)
             icon.stop()
             self.root.after(0, self.root.destroy)
 
         img = Image.open(self.icon_file) if os.path.exists(self.icon_file) else Image.new("RGB", (64, 64), "#1A73E8")
         menu = pystray.Menu(
             pystray.MenuItem("Show / Hide ChromeOS Shelf", toggle_bar, default=True),
-            pystray.MenuItem("Exit ChromeOS Launcher", quit_app),
+            pystray.MenuItem("Exit & Restore Windows Taskbar", quit_app),
         )
         self.tray = pystray.Icon("ChromeOSLauncher", img, "ChromeOS Launcher Pro", menu)
         threading.Thread(target=self.tray.run, daemon=True).start()
 
     def _toggle_visibility(self):
         if self.root.state() == "withdrawn":
+            self.engine.set_windows_taskbar_visible(False)
             self.root.deiconify()
         else:
+            self.engine.set_windows_taskbar_visible(True)
             self.root.withdraw()
 
     def _build_shelf(self):
@@ -103,9 +111,9 @@ class ChromeOSLauncherPro:
             width=3,
             cursor="hand2",
             command=self.popups.toggle_drawer,
-        ).pack(pady=7)
+        ).pack(pady=6)
 
-        # Center: Pinned App Icons with Clean Hover & Indicator
+        # Center: Pinned App Icons
         center_box = tk.Frame(bar, bg=t["shelf_bg"])
         center_box.pack(side="left", expand=True)
 
@@ -145,12 +153,12 @@ class ChromeOSLauncherPro:
 
             tk.Frame(slot, bg=t["accent"], width=8, height=3).pack(pady=(0, 3))
 
-        # Right: Status Pill + Quick Power Button
+        # Right: Status Pill + Power Button + Restore Windows Taskbar Button
         right_box = tk.Frame(bar, bg=t["shelf_bg"])
         right_box.pack(side="right", padx=12)
 
         pill = tk.Frame(right_box, bg=t["pill_bg"], padx=12, pady=6, cursor="hand2")
-        pill.pack(side="left", pady=7)
+        pill.pack(side="left", pady=6)
 
         self.ram_lbl = tk.Label(pill, text="RAM 35%", bg=t["pill_bg"], fg=t["ram_fg"], font=("Segoe UI", 9, "bold"), cursor="hand2")
         self.ram_lbl.pack(side="left", padx=(0, 10))
@@ -164,7 +172,6 @@ class ChromeOSLauncherPro:
         for widget in (pill, self.ram_lbl, self.bat_lbl, self.clock_lbl):
             widget.bind("<Button-1>", lambda e: self.popups.toggle_quick_settings())
 
-        # Direct Power Menu Trigger Button
         tk.Button(
             right_box,
             text="⏻",
@@ -178,9 +185,8 @@ class ChromeOSLauncherPro:
             pady=5,
             cursor="hand2",
             command=self.popups.toggle_quick_settings,
-        ).pack(side="left", padx=(8, 4), pady=7)
+        ).pack(side="left", padx=(8, 4), pady=6)
 
-        # Hide Dock Button
         tk.Button(
             right_box,
             text="⌄",
@@ -192,7 +198,7 @@ class ChromeOSLauncherPro:
             relief="flat",
             padx=5,
             cursor="hand2",
-            command=self.root.withdraw,
+            command=self._toggle_visibility,
         ).pack(side="right")
 
     def _tick_clock(self):
