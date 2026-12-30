@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Rush 3D — High-Graphics Highway Racer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+    body { background: #050814; overflow: hidden; color: #fff; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    #hud {
+      position: fixed; top: 18px; left: 20px; right: 20px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; z-index: 10;
+    }
+    .hud-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      backdrop-filter: blur(8px);
+      padding: 12px 20px; border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94A3B8; }
+    .val { font-size: 26px; font-weight: 800; color: #38BDF8; }
+    .nitro-bar { width: 160px; height: 10px; background: #1E293B; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+    #nitroFill { width: 100%; height: 100%; background: linear-gradient(90deg, #F59E0B, #EF4444); transition: width 0.1s; }
+
+    #overlay {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.82), rgba(5, 8, 20, 0.96));
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; z-index: 20; padding: 20px;
+    }
+    h1 {
+      font-size: 52px; font-weight: 900; letter-spacing: 2px;
+      background: linear-gradient(90deg, #38BDF8, #818CF8, #F472B6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .sub { color: #CBD5E1; font-size: 16px; max-width: 480px; margin-bottom: 26px; }
+    .controls-hint { display: flex; gap: 14px; margin-bottom: 30px; flex-wrap: wrap; justify-content: center; }
+    .key-pill {
+      background: #1E293B; border: 1px solid #334155; padding: 8px 14px;
+      border-radius: 8px; font-size: 13px; color: #E2E8F0;
+    }
+    .btn-play {
+      background: linear-gradient(135deg, #0284C7, #2563EB);
+      color: white; border: none; padding: 16px 44px; border-radius: 12px;
+      font-size: 20px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); transition: 0.2s;
+    }
+    .btn-play:hover { transform: scale(1.05); }
+    .btn-back { margin-top: 16px; color: #94A3B8; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .btn-back:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="hud-box">
+      <div class="label">Score</div>
+      <div class="val" id="scoreVal">0</div>
+    </div>
+    <div class="hud-box">
+      <div class="label">Speed & Nitro (Hold SPACE)</div>
+      <div class="val"><span id="speedVal">0</span> <span style="font-size:14px;color:#94A3B8;">KM/H</span></div>
+      <div class="nitro-bar"><div id="nitroFill"></div></div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1 id="titleText">NEON RUSH 3D</h1>
+    <p class="sub" id="subText">Dodge high-speed highway traffic, collect energy orbs, and activate Nitro boost in a 3D neon metropolis.</p>
+    <div class="controls-hint">
+      <div class="key-pill">⬅ ➡ / A D : Steer</div>
+      <div class="key-pill">SPACE : Nitro Boost</div>
+      <div class="key-pill">C : Switch Camera</div>
+    </div>
+    <button class="btn-play" id="startBtn">▶ RACE NOW</button>
+    <a href="./index.html" class="btn-back">← Back to ProLite Store</a>
+  </div>
+
+  <script src="https://cloudflare.com"></script>
+  <script src="./game-world.js"></script>
+  <script src="./game-loop.js"></script>
+</body>
+</html>
