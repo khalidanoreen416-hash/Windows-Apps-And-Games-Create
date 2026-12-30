@@ -1,12 +1,18 @@
-name: Build FastDownloader Pro Installer & Extension
+name: Build & Deploy Official Website
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
 jobs:
-  build-all:
+  build-and-deploy:
     runs-on: windows-latest
 
     steps:
@@ -29,7 +35,7 @@ jobs:
 
       - name: Package Browser Extension ZIP
         run: |
-          Compress-Archive -Path extension\* -DestinationPath FastDownloader_Extension.zip -Force
+          Compress-Archive -Path extension\* -DestinationPath docs\FastDownloader_Extension.zip -Force
 
       - name: Build Windows EXE with Custom Icon
         run: |
@@ -38,15 +44,13 @@ jobs:
       - name: Compile Windows Setup Installer (Inno Setup)
         run: |
           iscc installer.iss
+          Copy-Item Output\FastDownloader_Setup.exe docs\FastDownloader_Setup.exe -Force
 
-      - name: Upload Windows Installer Artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload Official Website Bundle
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: FastDownloader-Pro-Installer
-          path: Output/FastDownloader_Setup.exe
+          path: docs
 
-      - name: Upload Browser Extension Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: FastDownloader-Browser-Extension
-          path: FastDownloader_Extension.zip
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
