@@ -40,5 +40,13 @@ def create_icons():
     d4.polygon(((88, 66), (88, 190), (192, 128)), fill="white")
     img4.save("media.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
 
+    # 5. ChromeOS Launcher Pro Icon (Sky Blue Concentric Ring)
+    img5 = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d5 = ImageDraw.Draw(img5)
+    d5.rounded_rectangle(((12, 12), (244, 244)), radius=55, fill="#0284C7")
+    d5.ellipse(((48, 48), (208, 208)), outline="white", width=18)
+    d5.ellipse(((92, 92), (164, 164)), fill="#38BDF8", outline="white", width=10)
+    img5.save("launcher.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
+
 if __name__ == "__main__":
     create_icons()
