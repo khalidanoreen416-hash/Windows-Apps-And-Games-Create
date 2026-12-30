@@ -1,9 +1,12 @@
 import os
 import sys
+import winreg
+import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
+from PIL import Image
+import pystray
 from engine import DownloadEngine
-
 
 def resource_path(relative_path):
     try:
@@ -12,18 +15,29 @@ def resource_path(relative_path):
         base_path = os.path.abspath(".")
     return os.path.join(base_path, relative_path)
 
+def enable_windows_startup():
+    try:
+        exe_path = sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__)
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", 0, winreg.KEY_SET_VALUE)
+        winreg.SetValueEx(key, "FastDownloaderPro", 0, winreg.REG_SZ, f'"{exe_path}" --minimized')
+        winreg.CloseKey(key)
+    except Exception:
+        pass
 
 class FastDownloaderPro:
-    def __init__(self, root):
+    def __init__(self, root, start_minimized=False):
         self.root = root
         self.root.title("FastDownloader Pro")
         self.root.geometry("560x340")
         self.root.resizable(False, False)
         self.root.configure(bg="#F3F4F6")
 
-        icon_file = resource_path("app.ico")
-        if os.path.exists(icon_file):
-            self.root.iconbitmap(icon_file)
+        self.icon_file = resource_path("app.ico")
+        if os.path.exists(self.icon_file):
+            self.root.iconbitmap(self.icon_file)
+
+        # Hide to tray instead of closing when clicking X
+        self.root.protocol("WM_DELETE_WINDOW", self.hide_to_tray)
 
         self.engine = DownloadEngine(
             on_progress=self.update_progress,
@@ -35,6 +49,34 @@ class FastDownloaderPro:
         self._build_ui()
         self.auto_check_clipboard()
         self.engine.start_browser_listener()
+        enable_windows_startup()
+        self._setup_tray_icon()
+
+        if start_minimized:
+            self.root.withdraw()
+
+    def _setup_tray_icon(self):
+        def show_window(icon, item):
+            self.root.after(0, self.show_from_tray)
+
+        def quit_app(icon, item):
+            icon.stop()
+            self.root.after(0, self.root.destroy)
+
+        image = Image.open(self.icon_file) if os.path.exists(self.icon_file) else Image.new("RGB", (64, 64), "#0078D7")
+        menu = pystray.Menu(
+            pystray.MenuItem("Open FastDownloader Pro", show_window, default=True),
+            pystray.MenuItem("Exit Completely", quit_app),
+        )
+        self.tray = pystray.Icon("FastDownloaderPro", image, "FastDownloader Pro (Active)", menu)
+        threading.Thread(target=self.tray.run, daemon=True).start()
+
+    def hide_to_tray(self):
+        self.root.withdraw()
+
+    def show_from_tray(self):
+        self.root.deiconify()
+        self.root.lift()
 
     def _build_ui(self):
         style = ttk.Style()
@@ -45,7 +87,7 @@ class FastDownloaderPro:
         header.pack(fill="x")
         header.pack_propagate(False)
         tk.Label(header, text="⚡ FastDownloader Pro", bg="#0078D7", fg="white", font=("Segoe UI", 13, "bold")).pack(side="left", padx=18)
-        tk.Label(header, text="Browser Extension Ready", bg="#0078D7", fg="#DCEEFF", font=("Segoe UI", 9)).pack(side="right", padx=18)
+        tk.Label(header, text="Running in Background", bg="#0078D7", fg="#DCEEFF", font=("Segoe UI", 9)).pack(side="right", padx=18)
 
         card = tk.Frame(self.root, bg="white", bd=1, relief="solid", highlightbackground="#E5E7EB", highlightthickness=1)
         card.pack(fill="both", expand=True, padx=16, pady=14)
@@ -77,12 +119,12 @@ class FastDownloaderPro:
         conn_col.pack(side="right")
         tk.Label(conn_col, text="Connections", bg="white", fg="#374151", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 3))
         self.threads_var = tk.IntVar(value=8)
-        ttk.Combobox(conn_col, textvariable=self.threads_var, values=[1, 2, 4, 8, 16], width=6, state="readonly", font=("Segoe UI", 9)).pack(ipady=2)
+        ttk.Combobox(conn_col, textvariable=self.threads_var, values=(1, 2, 4, 8, 16), width=6, state="readonly", font=("Segoe UI", 9)).pack(ipady=2)
 
         self.progress = ttk.Progressbar(card, orient="horizontal", mode="determinate", style="TProgressbar")
         self.progress.pack(fill="x", padx=15, pady=(14, 5))
 
-        self.status_label = tk.Label(card, text="Ready — Listening for Browser Extension", bg="white", fg="#6B7280", font=("Segoe UI", 9))
+        self.status_label = tk.Label(card, text="Ready — Closing window keeps app active in System Tray", bg="white", fg="#6B7280", font=("Segoe UI", 9))
         self.status_label.pack(anchor="w", padx=15)
 
         btn_row = tk.Frame(card, bg="white")
@@ -95,8 +137,7 @@ class FastDownloaderPro:
         self.cancel_btn.pack(side="left", padx=8)
 
     def receive_from_browser(self, url):
-        self.root.deiconify()
-        self.root.lift()
+        self.show_from_tray()
         self.url_entry.delete(0, tk.END)
         self.url_entry.insert(0, url)
         if not self.engine.is_downloading:
@@ -176,8 +217,8 @@ class FastDownloaderPro:
             self.cancel_btn.config(state="disabled")
         self.root.after(0, _err)
 
-
 if __name__ == "__main__":
+    minimized = "--minimized" in sys.argv
     root = tk.Tk()
-    app = FastDownloaderPro(root)
-    root.mainloop()
+app = FastDownloaderPro(root, start_minimized=minimized)
+root.mainloop()
