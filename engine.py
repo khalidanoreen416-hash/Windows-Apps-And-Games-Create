@@ -1,10 +1,14 @@
 import os
+import re
 import time
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import requests
 
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+}
 
 class DownloadEngine:
     def __init__(self, on_progress, on_complete, on_error, on_browser_url):
@@ -22,24 +26,36 @@ class DownloadEngine:
         engine_ref = self
 
         class Handler(BaseHTTPRequestHandler):
+            def _set_cors(self):
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "*")
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+
+            def do_OPTIONS(self):
+                self.send_response(204)
+                self._set_cors()
+                self.end_headers()
+
             def do_GET(self):
                 parsed = urllib.parse.urlparse(self.path)
                 if parsed.path == "/add":
                     params = urllib.parse.parse_qs(parsed.query)
-                    url = params.get("url", [""])[0]
+                    url = params.get("url", ("",))[0]
                     if url:
                         engine_ref.on_browser_url(url)
                     self.send_response(200)
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self._set_cors()
                     self.end_headers()
                     self.wfile.write(b"OK")
                 elif parsed.path == "/ping":
                     self.send_response(200)
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self._set_cors()
                     self.end_headers()
                     self.wfile.write(b"ALIVE")
                 else:
                     self.send_response(404)
+                    self._set_cors()
                     self.end_headers()
 
             def log_message(self, format, *args):
@@ -47,7 +63,7 @@ class DownloadEngine:
 
         def run_server():
             try:
-                server = HTTPServer(("127.0.0.1", 45678), Handler)
+                server = HTTPServer(("0.0.0.0", 45678), Handler)
                 server.serve_forever()
             except Exception:
                 pass
@@ -69,10 +85,20 @@ class DownloadEngine:
             daemon=True,
         ).start()
 
+    def _get_filename(self, response, url):
+        cd = response.headers.get("content-disposition", "")
+        match = re.findall(r'filename\*?=(?:UTF-8\'\')?"?([^";\r\n]+)"?', cd, flags=re.IGNORECASE)
+        if match:
+            name = urllib.parse.unquote(match[0].strip())
+        else:
+            name = urllib.parse.unquote(url.split("/")[-1].split("?")[0]) or "downloaded_file.bin"
+        return re.sub(r'[\\/*?:"<>|]', "_", name)
+
     def _download_chunk(self, url, start, end, filepath):
-        headers = {"Range": f"bytes={start}-{end}"}
+        req_headers = dict(HEADERS)
+        req_headers["Range"] = f"bytes={start}-{end}"
         try:
-            with requests.get(url, headers=headers, stream=True, timeout=25) as r:
+            with requests.get(url, headers=req_headers, stream=True, timeout=30, allow_redirects=True) as r:
                 r.raise_for_status()
                 with open(filepath, "r+b") as f:
                     f.seek(start)
@@ -83,12 +109,13 @@ class DownloadEngine:
                             f.write(chunk)
                             with self.lock:
                                 self.downloaded_bytes += len(chunk)
-        except Exception:
+        except Exception as e:
+            self.last_error = str(e)
             self.cancel_flag = True
 
     def _single_thread_download(self, url, filepath):
         try:
-            with requests.get(url, stream=True, timeout=25) as r:
+            with requests.get(url, headers=HEADERS, stream=True, timeout=30, allow_redirects=True) as r:
                 r.raise_for_status()
                 with open(filepath, "wb") as f:
                     for chunk in r.iter_content(chunk_size=65536):
@@ -98,22 +125,39 @@ class DownloadEngine:
                             f.write(chunk)
                             with self.lock:
                                 self.downloaded_bytes += len(chunk)
-        except Exception:
+        except Exception as e:
+            self.last_error = str(e)
             self.cancel_flag = True
 
     def _download_manager(self, url, save_folder, requested_threads):
+        self.last_error = ""
         try:
-            head = requests.head(url, allow_redirects=True, timeout=15)
-            total_size = int(head.headers.get("content-length", 0))
-            accept_ranges = head.headers.get("accept-ranges", "none")
+            # Probe URL using GET stream (works even if server blocks HEAD)
+            with requests.get(url, headers=HEADERS, stream=True, timeout=20, allow_redirects=True) as probe:
+                probe.raise_for_status()
+                final_url = probe.url
+                total_size = int(probe.headers.get("content-length", 0))
+                accept_ranges = probe.headers.get("accept-ranges", "").lower()
+                filename = self._get_filename(probe, final_url)
 
-            filename = url.split("/")[-1].split("?")[0] or "downloaded_file.bin"
             filepath = os.path.join(save_folder, filename)
 
-            num_threads = requested_threads if (total_size > 0 and accept_ranges == "bytes") else 1
+            # Verify range support safely
+            can_multi = False
+            if total_size > 1048576 and requested_threads > 1:
+                if accept_ranges == "bytes":
+                    can_multi = True
+                else:
+                    test_h = dict(HEADERS)
+                    test_h["Range"] = "bytes=0-1"
+                    with requests.get(final_url, headers=test_h, stream=True, timeout=10) as tr:
+                        if tr.status_code == 206:
+                            can_multi = True
+
+            num_threads = requested_threads if can_multi else 1
 
             with open(filepath, "wb") as f:
-                if total_size > 0:
+                if total_size > 0 and num_threads > 1:
                     f.truncate(total_size)
 
             start_time = time.time()
@@ -124,11 +168,11 @@ class DownloadEngine:
                 for i in range(num_threads):
                     s = i * part_size
                     e = (total_size - 1) if (i == num_threads - 1) else (s + part_size - 1)
-                    t = threading.Thread(target=self._download_chunk, args=(url, s, e, filepath))
+                    t = threading.Thread(target=self._download_chunk, args=(final_url, s, e, filepath))
                     threads.append(t)
                     t.start()
             else:
-                t = threading.Thread(target=self._single_thread_download, args=(url, filepath))
+                t = threading.Thread(target=self._single_thread_download, args=(final_url, filepath))
                 threads.append(t)
                 t.start()
 
@@ -146,7 +190,8 @@ class DownloadEngine:
             if self.cancel_flag:
                 if os.path.exists(filepath):
                     os.remove(filepath)
-                self.on_error("Download Cancelled.")
+                err_msg = f"Cancelled: {self.last_error[:45]}" if self.last_error else "Download Cancelled."
+                self.on_error(err_msg)
             else:
                 self.on_complete(filename, filepath)
 
