@@ -1,4 +1,4 @@
-name: Build & Deploy All Apps
+name: Build & Deploy All Apps & Games
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate All App & Extension Icons
+      - name: Generate All App & Game Icons
         run: |
           python make_icon.py
 
@@ -65,6 +65,12 @@ jobs:
           pyinstaller --onefile --windowed --icon=launcher.ico --add-data "launcher.ico;." --name "ChromeOSLauncher" chromeos_launcher.py
           iscc launcher_installer.iss
           Copy-Item Output\ChromeOSLauncher_Setup.exe docs\ChromeOSLauncher_Setup.exe -Force
+
+      - name: Build Game 1 - Neon Rush 3D
+        run: |
+          pyinstaller --onefile --windowed --icon=game.ico --add-data "docs/game-3d-racer.html;." --add-data "docs/game-world.js;." --add-data "docs/game-loop.js;." --name "NeonRush3D" neon_racer_exe.py
+          iscc game_installer.iss
+          Copy-Item Output\NeonRush3D_Setup.exe docs\NeonRush3D_Setup.exe -Force
 
       - name: Publish Official Website
         uses: peaceiris/actions-gh-pages@v4
