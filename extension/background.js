@@ -8,7 +8,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 function sendToApp(url, downloadId = null) {
-  const endpoint = "http://127.0.0" + encodeURIComponent(url);
+  const endpoint = "http://localhost:45678/add?url=" + encodeURIComponent(url);
   fetch(endpoint)
     .then(res => {
       if (res.ok && downloadId !== null) {
@@ -29,7 +29,7 @@ chrome.contextMenus.onClicked.addListener((info) => {
 });
 
 chrome.downloads.onCreated.addListener((item) => {
-  chrome.storage.local.get(["autoCatch"], (data) => {
+  chrome.storage.local.get("autoCatch", (data) => {
     if (data.autoCatch !== false && item.url && item.url.startsWith("http")) {
       sendToApp(item.url, item.id);
     }
