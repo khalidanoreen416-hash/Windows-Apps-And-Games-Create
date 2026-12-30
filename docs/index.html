@@ -7,43 +7,48 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: #0B1120; color: #F8FAFC; line-height: 1.6; }
-    nav { background: #0F172A; border-bottom: 1px solid #1E293B; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; }
+    nav { background: #0F172A; border-bottom: 1px solid #1E293B; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .brand { font-size: 20px; font-weight: 800; color: #FFFFFF; }
     .brand span { color: #38BDF8; }
-    .nav-links a { color: #94A3B8; text-decoration: none; margin-left: 18px; font-size: 14px; font-weight: 600; }
+    .nav-links a { color: #94A3B8; text-decoration: none; margin-left: 16px; font-size: 13px; font-weight: 600; }
     .nav-links a:hover { color: #FFFFFF; }
-    header { background: linear-gradient(135deg, #0F172A, #1E293B); padding: 60px 20px; text-align: center; border-bottom: 1px solid #334155; }
+    header { background: linear-gradient(135deg, #0F172A, #1E293B); padding: 55px 20px; text-align: center; border-bottom: 1px solid #334155; }
     .pill { display: inline-block; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38BDF8; padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
     h1 { font-size: 38px; font-weight: 800; margin-bottom: 10px; }
     .subtitle { max-width: 600px; margin: 0 auto; color: #94A3B8; font-size: 16px; }
-    .container { max-width: 1040px; margin: 45px auto; padding: 0 20px; }
-    .apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; }
+    .container { max-width: 1120px; margin: 45px auto; padding: 0 20px; }
+    .apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px; }
     .app-card { background: #1E293B; border: 1px solid #334155; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
-    .ui-preview { padding: 18px; background: #0F172A; border-bottom: 1px solid #334155; }
+    .ui-preview { padding: 16px; background: #0F172A; border-bottom: 1px solid #334155; }
     .mock-win { background: #F8FAFC; border-radius: 8px; overflow: hidden; color: #1E293B; font-size: 12px; }
+    .mock-win-dark { background: #1E293B; border: 1px solid #475569; border-radius: 8px; overflow: hidden; color: #F8FAFC; font-size: 12px; }
     .mock-bar-blue { background: #0078D7; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
     .mock-bar-green { background: #059669; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
+    .mock-bar-purple { background: #7C3AED; color: #FFFFFF; padding: 7px 12px; font-weight: 700; display: flex; justify-content: space-between; }
     .mock-body { padding: 12px; }
     .mock-prog { height: 8px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin: 8px 0; }
     .mock-fill-blue { width: 74%; height: 100%; background: #0078D7; }
     .mock-fill-green { width: 35%; height: 100%; background: #10B981; }
     .mock-meta { display: flex; justify-content: space-between; color: #64748B; font-size: 11px; }
-    .card-body { padding: 24px; flex-grow: 1; }
+    .card-body { padding: 22px; flex-grow: 1; }
     .badges { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
     .b-blue { background: rgba(0, 120, 215, 0.22); color: #38BDF8; }
     .b-green { background: rgba(16, 185, 129, 0.22); color: #34D399; }
+    .b-purple { background: rgba(124, 58, 237, 0.25); color: #C4B5FD; }
     .b-gray { background: #334155; color: #CBD5E1; }
-    .card-body h2 { font-size: 22px; margin-bottom: 8px; }
-    .card-body p { color: #94A3B8; font-size: 14px; margin-bottom: 16px; }
+    .card-body h2 { font-size: 21px; margin-bottom: 8px; }
+    .card-body p { color: #94A3B8; font-size: 14px; margin-bottom: 14px; }
     .feat-list { list-style: none; font-size: 13px; color: #CBD5E1; }
     .feat-list li { margin-bottom: 6px; }
-    .card-footer { padding: 0 24px 24px; }
-    .btn { display: block; text-align: center; padding: 13px 18px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 10px; }
+    .card-footer { padding: 0 22px 22px; }
+    .btn { display: block; text-align: center; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 10px; }
     .btn-blue { background: #0078D7; color: #FFFFFF; }
     .btn-blue:hover { background: #0284C7; }
     .btn-green { background: #10B981; color: #FFFFFF; }
     .btn-green:hover { background: #059669; }
+    .btn-purple { background: #7C3AED; color: #FFFFFF; }
+    .btn-purple:hover { background: #6D28D9; }
     .btn-outline { background: transparent; color: #E2E8F0; border: 1px solid #475569; margin-bottom: 0; }
     .btn-outline:hover { background: #334155; }
     footer { text-align: center; padding: 30px 20px; color: #64748B; font-size: 13px; border-top: 1px solid #1E293B; margin-top: 60px; }
@@ -54,21 +59,22 @@
   <nav>
     <div class="brand">⚡ ProLite <span>Windows Hub</span></div>
     <div class="nav-links">
-      <a href="./index.html">Home</a>
-      <a href="./ram-optimizer.html">RAM Optimizer Page</a>
+      <a href="./index.html">All Apps (3)</a>
+      <a href="./ram-optimizer.html">RAM Optimizer</a>
+      <a href="./jarvis-assistant.html">Jarvis AI</a>
     </div>
   </nav>
 
   <header>
     <div class="pill">2GB RAM Friendly • Windows 7 / 8 / 10 / 11</div>
     <h1>Fast & Lightweight Windows Software</h1>
-    <p class="subtitle">Official download portal for lightweight desktop utilities built for low-spec PCs.</p>
+    <p class="subtitle">Official download hub for lightweight desktop utilities built for low-spec PCs.</p>
   </header>
 
   <div class="container">
     <div class="apps-grid">
 
-      <!-- APP 1 CARD: FastDownloader Pro -->
+      <!-- APP 1: FastDownloader Pro -->
       <div class="app-card">
         <div>
           <div class="ui-preview">
@@ -101,7 +107,7 @@
         </div>
       </div>
 
-      <!-- APP 2 CARD: RAM Optimizer Pro -->
+      <!-- APP 2: RAM Optimizer Pro -->
       <div class="app-card">
         <div>
           <div class="ui-preview">
@@ -131,6 +137,38 @@
         <div class="card-footer">
           <a href="./RamOptimizer_Setup.exe" class="btn btn-green" download>⬇ Download RAM Optimizer (.exe)</a>
           <a href="./ram-optimizer.html" class="btn btn-outline">🔗 Open Dedicated Optimizer Page</a>
+        </div>
+      </div>
+
+      <!-- APP 3: Jarvis AI Assistant Pro -->
+      <div class="app-card">
+        <div>
+          <div class="ui-preview">
+            <div class="mock-win-dark">
+              <div class="mock-bar-purple"><span>🤖 Jarvis AI Assistant Pro</span><span>Voice: ON</span></div>
+              <div class="mock-body">
+                <div style="color:#C4B5FD; margin-bottom:4px;"><strong>You:</strong> Check RAM & Open Chrome</div>
+                <div style="color:#E2E8F0;"><strong>Jarvis:</strong> Memory is 38% used. Opening Chrome...</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="badges">
+              <span class="badge b-purple">APP #3 • AI ASSISTANT</span>
+              <span class="badge b-gray">v1.0 • Offline TTS</span>
+            </div>
+            <h2>Jarvis AI Assistant Pro</h2>
+            <p>Offline desktop AI assistant that speaks back, opens apps, controls volume/power, and checks system stats.</p>
+            <ul class="feat-list">
+              <li>✔ 100% offline text-to-speech voice responses</li>
+              <li>✔ One-click PC & volume control chips</li>
+              <li>✔ Lightweight System Tray background mode</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card-footer">
+          <a href="./JarvisAssistant_Setup.exe" class="btn btn-purple" download>⬇ Download Jarvis Setup (.exe)</a>
+          <a href="./jarvis-assistant.html" class="btn btn-outline">🔗 Open Dedicated Jarvis Page</a>
         </div>
       </div>
 
