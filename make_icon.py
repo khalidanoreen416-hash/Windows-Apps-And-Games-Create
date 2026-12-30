@@ -2,28 +2,36 @@ import os
 from PIL import Image, ImageDraw
 
 def create_icons():
-    # 1. FastDownloader Pro Icon (Blue)
     size = 256
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    draw.rounded_rectangle(((12, 12), (244, 244)), radius=55, fill="#0078D7")
-    draw.rectangle(((108, 55), (148, 135)), fill="white")
-    draw.polygon(((70, 130), (186, 130), (128, 190)), fill="white")
-    draw.rounded_rectangle(((65, 198), (191, 216)), radius=8, fill="white")
-    img.save("app.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
+
+    # 1. FastDownloader Pro Icon (Blue)
+    img1 = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d1 = ImageDraw.Draw(img1)
+    d1.rounded_rectangle(((12, 12), (244, 244)), radius=55, fill="#0078D7")
+    d1.rectangle(((108, 55), (148, 135)), fill="white")
+    d1.polygon(((70, 130), (186, 130), (128, 190)), fill="white")
+    d1.rounded_rectangle(((65, 198), (191, 216)), radius=8, fill="white")
+    img1.save("app.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
 
     os.makedirs("extension", exist_ok=True)
     for s in (16, 48, 128):
-        resized = img.resize((s, s), Image.Resampling.LANCZOS)
+        resized = img1.resize((s, s), Image.Resampling.LANCZOS)
         resized.save(f"extension/icon{s}.png", format="PNG")
 
-    # 2. RAM Optimizer Pro Icon (Green Rocket / Bolt)
+    # 2. RAM Optimizer Pro Icon (Green Bolt)
     img2 = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw2 = ImageDraw.Draw(img2)
-    draw2.rounded_rectangle(((12, 12), (244, 244)), radius=55, fill="#059669")
-    # Lightning Bolt
-    draw2.polygon(((142, 42), (75, 138), (125, 138), (110, 214), (182, 115), (132, 115)), fill="white")
+    d2 = ImageDraw.Draw(img2)
+    d2.rounded_rectangle(((12, 12), (244, 244)), radius=55, fill="#059669")
+    d2.polygon(((142, 42), (75, 138), (125, 138), (110, 214), (182, 115), (132, 115)), fill="white")
     img2.save("optimizer.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
+
+    # 3. Jarvis Assistant Pro Icon (Purple AI Core)
+    img3 = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d3 = ImageDraw.Draw(img3)
+    d3.rounded_rectangle(((12, 12), (244, 244)), radius=55, fill="#7C3AED")
+    d3.ellipse(((56, 56), (200, 200)), outline="white", width=16)
+    d3.ellipse(((98, 98), (158, 158)), fill="white")
+    img3.save("jarvis.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
 
 if __name__ == "__main__":
     create_icons()
