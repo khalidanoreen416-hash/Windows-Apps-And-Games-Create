@@ -33,5 +33,12 @@ def create_icons():
     d3.ellipse(((98, 98), (158, 158)), fill="white")
     img3.save("jarvis.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
 
+    # 4. Bulk Video & Image Creator Icon (Amber Play Triangle)
+    img4 = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d4 = ImageDraw.Draw(img4)
+    d4.rounded_rectangle(((12, 12), (244, 244)), radius=55, fill="#D97706")
+    d4.polygon(((88, 66), (88, 190), (192, 128)), fill="white")
+    img4.save("media.ico", format="ICO", sizes=((256, 256), (128, 128), (64, 64), (32, 32), (16, 16)))
+
 if __name__ == "__main__":
     create_icons()
