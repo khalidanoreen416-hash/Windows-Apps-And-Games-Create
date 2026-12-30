@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { width: 240px; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 14px; background: #F9FAFB; }
+    .header { display: flex; align-items: center; gap: 8px; color: #0078D7; font-weight: bold; font-size: 15px; margin-bottom: 10px; }
+    .card { background: white; padding: 10px; border-radius: 8px; border: 1px solid #E5E7EB; }
+    label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #374151; cursor: pointer; }
+    .status { margin-top: 10px; font-size: 11px; color: #059669; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="header">⚡ FastDownloader Pro</div>
+  <div class="card">
+    <label>
+      <span>Auto-Catch Downloads</span>
+      <input type="checkbox" id="toggleCatch" checked>
+    </label>
+  </div>
+  <div class="status" id="appStatus">Checking PC App...</div>
+  <script src="popup.js"></script>
+</body>
+</html>
