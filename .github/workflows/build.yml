@@ -35,6 +35,7 @@ jobs:
 
       - name: Package Browser Extension ZIP
         run: |
+          New-Item -ItemType Directory -Force -Path docs
           Compress-Archive -Path extension\* -DestinationPath docs\FastDownloader_Extension.zip -Force
 
       - name: Build Windows EXE with Custom Icon
