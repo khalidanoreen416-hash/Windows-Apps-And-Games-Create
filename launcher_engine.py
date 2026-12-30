@@ -7,7 +7,7 @@ import winreg
 import psutil
 from PIL import Image, ImageDraw
 
-CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".prolite_chromeos_v4.json")
+CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".prolite_chromeos_v5.json")
 WALLPAPER_DIR = os.path.join(os.path.expanduser("~"), ".prolite_wallpapers")
 
 THEMES = {
@@ -22,9 +22,10 @@ THEMES = {
         "btn_primary": "#1A73E8",
         "ram_fg": "#81C995",
         "footer_bg": "#111214",
-        "wp_top": (18, 22, 36),
-        "wp_bot": (42, 62, 108),
-        "wp_orb": (66, 133, 244),
+        "wp_top": (15, 23, 42),
+        "wp_bot": (30, 58, 138),
+        "wp_orb1": (59, 130, 246),
+        "wp_orb2": (139, 92, 246),
     },
     "ChromeOS Light": {
         "shelf_bg": "#F1F3F4",
@@ -37,9 +38,10 @@ THEMES = {
         "btn_primary": "#1A73E8",
         "ram_fg": "#188038",
         "footer_bg": "#E8EAED",
-        "wp_top": (210, 227, 252),
-        "wp_bot": (248, 249, 250),
-        "wp_orb": (138, 180, 248),
+        "wp_top": (191, 219, 254),
+        "wp_bot": (241, 245, 249),
+        "wp_orb1": (96, 165, 250),
+        "wp_orb2": (147, 197, 253),
     },
     "Material Ocean": {
         "shelf_bg": "#0B132B",
@@ -54,7 +56,8 @@ THEMES = {
         "footer_bg": "#060B19",
         "wp_top": (6, 18, 42),
         "wp_bot": (14, 116, 144),
-        "wp_orb": (56, 189, 248),
+        "wp_orb1": (56, 189, 248),
+        "wp_orb2": (6, 182, 212),
     },
     "Material Emerald": {
         "shelf_bg": "#051B14",
@@ -69,7 +72,8 @@ THEMES = {
         "footer_bg": "#03120D",
         "wp_top": (4, 28, 20),
         "wp_bot": (6, 95, 70),
-        "wp_orb": (16, 185, 129),
+        "wp_orb1": (16, 185, 129),
+        "wp_orb2": (52, 211, 153),
     },
 }
 
@@ -89,8 +93,22 @@ class LauncherEngine:
         self.load_config()
         self.browser_path = self._find_modern_browser()
 
+    def set_windows_taskbar_visible(self, visible):
+        try:
+            user32 = ctypes.windll.user32
+            SW_HIDE = 0
+            SW_SHOW = 5
+            cmd = SW_SHOW if visible else SW_HIDE
+            hwnd = user32.FindWindowW("Shell_TrayWnd", None)
+            if hwnd:
+                user32.ShowWindow(hwnd, cmd)
+            hwnd2 = user32.FindWindowW("Shell_SecondaryTrayWnd", None)
+            if hwnd2:
+                user32.ShowWindow(hwnd2, cmd)
+        except Exception:
+            pass
+
     def _find_modern_browser(self):
-        # 1. Priority: Check Cent Browser folders first
         roots = (
             os.environ.get("LocalAppData", ""),
             os.environ.get("ProgramFiles", r"C:\Program Files"),
@@ -110,7 +128,6 @@ class LauncherEngine:
                 if os.path.exists(full):
                     return full
 
-        # 2. Check Windows Registry App Paths & Default HTTP Handler
         exe_names = ("chrome.exe", "msedge.exe", "brave.exe")
         hives = (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE)
         for hive in hives:
@@ -156,11 +173,24 @@ class LauncherEngine:
             self.save_config()
             self.apply_theme_wallpaper(name)
 
+    def _apply_wallpaper_file(self, abs_path):
+        try:
+            # Set Windows Wallpaper Style to Fill (10) in Registry
+            key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop", 0, winreg.KEY_SET_VALUE)
+            winreg.SetValueEx(key, "WallpaperStyle", 0, winreg.REG_SZ, "10")
+            winreg.SetValueEx(key, "TileWallpaper", 0, winreg.REG_SZ, "0")
+            winreg.CloseKey(key)
+
+            # SPI_SETDESKWALLPAPER = 20, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE = 3
+            ctypes.windll.user32.SystemParametersInfoW(20, 0, abs_path, 3)
+        except Exception:
+            pass
+
     def apply_theme_wallpaper(self, theme_name):
         try:
             os.makedirs(WALLPAPER_DIR, exist_ok=True)
             t = THEMES[theme_name]
-            W, H = 1366, 768
+            W, H = 1920, 1080
             img = Image.new("RGB", (W, H), t["wp_top"])
             draw = ImageDraw.Draw(img)
 
@@ -173,23 +203,24 @@ class LauncherEngine:
                 b = int(b1 + (b2 - b1) * ratio)
                 draw.line(((0, y), (W, y)), fill=(r, g, b))
 
-            orb = t["wp_orb"]
-            draw.ellipse(((W - 560, -180), (W + 180, 560)), fill=orb)
-            draw.ellipse(((-220, H - 460), (480, H + 220)), fill=orb)
+            # ChromeOS Material You layered waves
+            draw.ellipse(((W - 820, -240), (W + 260, 840)), fill=t["wp_orb1"])
+            draw.ellipse(((-320, H - 680), (680, H + 320)), fill=t["wp_orb2"])
+            draw.ellipse(((W // 2 - 360, H - 320), (W // 2 + 460, H + 480)), fill=t["wp_orb1"])
 
-            wp_path = os.path.join(WALLPAPER_DIR, f"{theme_name.replace(' ', '_')}.bmp")
-            img.save(wp_path, "BMP")
-            ctypes.windll.user32.SystemParametersInfoW(20, 0, wp_path, 3)
+            wp_path = os.path.abspath(os.path.join(WALLPAPER_DIR, f"{theme_name.replace(' ', '_')}.jpg"))
+            img.save(wp_path, "JPEG", quality=92)
+            self._apply_wallpaper_file(wp_path)
         except Exception:
             pass
 
     def set_custom_wallpaper(self, image_path):
         try:
             os.makedirs(WALLPAPER_DIR, exist_ok=True)
-            wp_path = os.path.join(WALLPAPER_DIR, "custom_wp.bmp")
+            wp_path = os.path.abspath(os.path.join(WALLPAPER_DIR, "custom_wallpaper.jpg"))
             img = Image.open(image_path).convert("RGB")
-            img.save(wp_path, "BMP")
-            ctypes.windll.user32.SystemParametersInfoW(20, 0, wp_path, 3)
+            img.save(wp_path, "JPEG", quality=92)
+            self._apply_wallpaper_file(wp_path)
         except Exception:
             pass
 
@@ -233,8 +264,10 @@ class LauncherEngine:
         elif action == "sleep":
             os.system("rundll32.exe powrprof.dll,SetSuspendState 0,1,0")
         elif action == "restart":
+            self.set_windows_taskbar_visible(True)
             os.system("shutdown /r /t 3")
         elif action == "shutdown":
+            self.set_windows_taskbar_visible(True)
             os.system("shutdown /s /t 3")
         elif action == "taskmgr":
             os.system("start taskmgr")
@@ -244,9 +277,9 @@ class LauncherEngine:
             os.system("start ms-availablenetworks:")
         elif action == "vol_up":
             for _ in range(4):
-                ctypes.windll.user32.keybd_event(0xAF, 0, 0, 0)
+            ctypes.windll.user32.keybd_event(0xAF, 0, 0, 0)
         elif action == "vol_down":
             for _ in range(4):
-                ctypes.windll.user32.keybd_event(0xAE, 0, 0, 0)
-        elif action == "mute":
+            ctypes.windll.user32.keybd_event(0xAE, 0, 0, 0)
+        elif action == "mut               
             ctypes.windll.user32.keybd_event(0xAD, 0, 0, 0)
