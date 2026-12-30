@@ -8,7 +8,8 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 function sendToApp(url, downloadId = null) {
-  fetch(`http://127.0.0{encodeURIComponent(url)}`)
+  const endpoint = "http://127.0.0" + encodeURIComponent(url);
+  fetch(endpoint)
     .then(res => {
       if (res.ok && downloadId !== null) {
         chrome.downloads.cancel(downloadId);
