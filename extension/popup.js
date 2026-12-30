@@ -8,7 +8,7 @@ chrome.storage.local.get(["autoCatch"], (data) => {
 toggle.addEventListener("change", () => {
   chrome.storage.local.set({ autoCatch: toggle.checked });
 });
-
+ 
 fetch("http://127.0.0")
   .then(() => {
     statusText.textContent = "● Connected to PC App";
